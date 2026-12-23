@@ -1,0 +1,9 @@
+{
+  "name": "save-the-paws-load-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Baseline load testing (100 virtual users for 60s) for Save the Paws",
+  "scripts": {
+    "test": "node load-test.js"
+  }
+}

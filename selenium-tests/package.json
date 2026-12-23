@@ -1,0 +1,15 @@
+{
+  "name": "save-the-paws-selenium-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Selenium E2E tests and 300+ test case Excel report generator for Save the Paws web frontend",
+  "scripts": {
+    "test": "node tests/login-tests.js",
+    "test:headless": "HEADLESS=true node tests/login-tests.js"
+  },
+  "dependencies": {
+    "chromedriver": "^131.0.0",
+    "exceljs": "^4.4.0",
+    "selenium-webdriver": "^4.27.0"
+  }
+}

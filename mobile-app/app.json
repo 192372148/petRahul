@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "Save the Paws",
+    "slug": "save-the-paws",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "savethepaws",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#00450D",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.savethepaws.saveThePaws",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Save the Paws uses your location to pinpoint animals in need and find nearby rescues, shelters, and veterinarians.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Save the Paws uses your location to alert nearby rescuers to emergency animal rescue cases.",
+        "NSCameraUsageDescription": "Save the Paws uses the camera so you can capture photos and videos of injured animals or rescue updates.",
+        "NSPhotoLibraryUsageDescription": "Save the Paws accesses your photo library so you can attach animal photos, videos, and medical documents.",
+        "NSMicrophoneUsageDescription": "Save the Paws uses the microphone when recording video evidence of animal rescue situations."
+      }
+    },
+    "android": {
+      "package": "com.savethepaws.save_the_paws",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "READ_MEDIA_IMAGES",
+        "READ_MEDIA_VIDEO",
+        "POST_NOTIFICATIONS"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": false,
+          "data": [
+            {
+              "scheme": "savethepaws",
+              "host": "auth-callback"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow Save the Paws to use your location to report and respond to animal rescues."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Save the Paws to access your photos to attach animal rescue evidence.",
+          "cameraPermission": "Allow Save the Paws to use the camera to capture photos and videos of animals."
+        }
+      ]
+    ]
+  }
+}

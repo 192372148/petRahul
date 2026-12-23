@@ -1,0 +1,14 @@
+{
+  "name": "save-the-paws-appium-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Appium WebDriverIO E2E tests and 310-case Excel report generator for Save the Paws React Native mobile app",
+  "scripts": {
+    "test": "node tests/mobile-e2e.test.js",
+    "test:ios": "PLATFORM=ios node tests/mobile-e2e.test.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "webdriverio": "^9.4.0"
+  }
+}

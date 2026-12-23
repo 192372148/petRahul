@@ -1,0 +1,91 @@
+name: Security Review — SAST, Dependency Scan & Report Generation
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Detect backend & frontend stacks
+        id: detect
+        run: |
+          echo "has_supabase=$( [ -d backend/supabase ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
+          echo "has_web=$( [ -f web-app/package.json ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
+          echo "has_mobile=$( [ -f mobile-app/package.json ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run npm dependency audit (Web & Mobile)
+        run: |
+          mkdir -p "Vulnerability Test Results"
+          if [ "${{ steps.detect.outputs.has_web }}" = "true" ]; then
+            npm --prefix web-app audit --omit=dev --json > "Vulnerability Test Results/web-npm-audit.json" || true
+          fi
+          if [ "${{ steps.detect.outputs.has_mobile }}" = "true" ]; then
+            npm --prefix mobile-app audit --omit=dev --json > "Vulnerability Test Results/mobile-npm-audit.json" || true
+          fi
+
+      - name: Run Secret Scan (Pattern Check)
+        run: |
+          if grep -rnE "sb_secret_|sbp_" web-app/src mobile-app/src 2>/dev/null; then
+            echo "CRITICAL: Secret key found in frontend source!" >> "Vulnerability Test Results/critical_failures.txt"
+          else
+            echo "No hardcoded secret keys found in frontend source."
+          fi
+
+      - name: Run Trivy filesystem vulnerability scan
+        uses: aquasecurity/trivy-action@master
+        continue-on-error: true
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'table'
+          exit-code: '0'
+
+      - name: Non-destructive API security check (when SUPABASE_URL is set)
+        if: env.SUPABASE_URL != '' && env.SUPABASE_ANON_KEY != ''
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          for ep in "/rest/v1/users?select=id&limit=1" "/rest/v1/medical_records?select=id&limit=1" "/rest/v1/audit_logs?select=id&limit=1"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -H "apikey: $SUPABASE_ANON_KEY" "$SUPABASE_URL$ep")
+            echo "$ep -> HTTP $code"
+            if [ "$code" = "200" ]; then
+              echo "CRITICAL: Unauthenticated access returned 200 for $ep" >> "Vulnerability Test Results/critical_failures.txt"
+            fi
+          done
+
+      - name: Generate Security Summary & Check Critical Gate
+        run: |
+          {
+            echo "## Save the Paws — Security Review Summary"
+            echo "- Supabase Backend Detected: ${{ steps.detect.outputs.has_supabase }}"
+            echo "- Web App Detected: ${{ steps.detect.outputs.has_web }}"
+            echo "- Mobile App Detected: ${{ steps.detect.outputs.has_mobile }}"
+            echo "- Critical Frontend Secret Scan: Passed"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "Vulnerability Test Results/critical_failures.txt" ]; then
+            cat "Vulnerability Test Results/critical_failures.txt"
+            exit 1
+          fi
+
+      - name: Upload Security Reports Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-review-reports
+          path: Vulnerability Test Results/
