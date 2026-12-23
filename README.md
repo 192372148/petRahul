@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Save the Paws — Next.js Web + Expo Mobile + Shared Supabase
 
 This monorepo keeps the Next.js web application, existing React Native + Expo mobile application, and shared Supabase backend in separate directories. Both clients connect to the same Supabase project (`https://yievwdyxkklybtheicsc.supabase.co`), and neither client contains secret/service-role credentials.
@@ -59,3 +60,6 @@ All SQL migrations (`backend/supabase/migrations/`) and Edge Functions (`backend
 - **Auth URL Configuration**: In the Supabase Dashboard under **Authentication → URL Configuration**, add:
   - Web redirect URLs: `http://localhost:3000/**` (and your production web domain)
   - Mobile deep link: `savethepaws://auth-callback`
+=======
+# petRahul
+>>>>>>> 306a44121d58a6deb15daee28ce65dd5db93cee4
