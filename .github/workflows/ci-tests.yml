@@ -33,6 +33,7 @@ jobs:
       - name: Run Selenium E2E Web Suite
         run: |
           npm --prefix selenium-tests ci
+          rm -rf selenium-tests/node_modules/chromedriver selenium-tests/node_modules/.bin/chromedriver
           HEADLESS=true BASE_URL=http://127.0.0.1:3000 npm --prefix selenium-tests test
       - name: Write Summary
         run: |
