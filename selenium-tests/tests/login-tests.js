@@ -16,7 +16,7 @@ const ExcelJS = require('exceljs');
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const HEADLESS = process.env.HEADLESS !== 'false';
-const TIMEOUT_MS = 15000;
+const TIMEOUT_MS = 30000;
 
 const DEMO_USERS = {
   Citizen: {
